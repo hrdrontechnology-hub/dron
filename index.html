@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRON CRM – Client Relationship Manager</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d1117;--sidebar:#0a0e1a;--card:#161b22;--border:#21262d;
+  --accent:#2f81f7;--green:#3fb950;--red:#f85149;--yellow:#d29922;
+  --text:#e6edf3;--muted:#8b949e;--input:#010409
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden}
+/* SIDEBAR */
+.sidebar{width:220px;min-width:220px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:0}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:16px}
+.logo-text{font-weight:700;font-size:16px}
+.logo-text span{color:var(--accent)}
+nav{flex:1;padding:12px 8px;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;cursor:pointer;font-size:14px;color:var(--muted);transition:.15s;margin-bottom:2px}
+.nav-item:hover{background:#21262d;color:var(--text)}
+.nav-item.active{background:#1f2d47;color:var(--accent)}
+.nav-section{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;padding:10px 12px 4px;margin-top:8px}
+.user-row{padding:14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.user-info .name{font-size:13px;font-weight:600}
+.user-info .role{font-size:11px;color:var(--muted)}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg)}
+.topbar h1{font-size:18px;font-weight:600}
+.topbar-right{display:flex;gap:10px;align-items:center}
+.search{background:var(--input);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:6px;font-size:13px;width:220px}
+.btn{padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#388bfd}
+.content{flex:1;overflow-y:auto;padding:24px}
+/* STATS ROW */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px}
+.stat-card .label{font-size:12px;color:var(--muted);margin-bottom:8px}
+.stat-card .value{font-size:28px;font-weight:700}
+.stat-card .change{font-size:12px;margin-top:4px}
+.up{color:var(--green)}.down{color:var(--red)}
+/* PANELS */
+.panels{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.panel-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-header h2{font-size:14px;font-weight:600}
+.btn-sm{padding:5px 12px;border-radius:5px;font-size:12px;background:#21262d;border:1px solid var(--border);color:var(--text);cursor:pointer}
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 20px;color:var(--muted);font-weight:500;font-size:12px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.5px}
+td{padding:12px 20px;border-bottom:1px solid #21262d}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#1c2128}
+.client-cell{display:flex;align-items:center;gap:10px}
+.c-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.status-pill{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.pill-active{background:#12361f;color:var(--green)}
+.pill-lead{background:#0c2d57;color:var(--accent)}
+.pill-inactive{background:#2d2016;color:var(--yellow)}
+.pill-lost{background:#3d1418;color:var(--red)}
+/* ACTIVITY */
+.activity-list{padding:0}
+.act-item{padding:14px 20px;border-bottom:1px solid var(--border);font-size:13px;display:flex;gap:12px;align-items:flex-start}
+.act-item:last-child{border-bottom:none}
+.act-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.act-text{color:var(--text);line-height:1.5}
+.act-time{color:var(--muted);font-size:11px;margin-top:2px}
+/* PIPELINE */
+.pipe-row{display:flex;gap:16px;overflow-x:auto;padding:0 20px 20px}
+.pipe-col{min-width:200px;flex:1}
+.pipe-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.pipe-count{background:#21262d;border-radius:12px;padding:1px 8px;font-size:11px}
+.deal-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;cursor:pointer;transition:.15s}
+.deal-card:hover{border-color:var(--accent)}
+.deal-name{font-size:13px;font-weight:600;margin-bottom:6px}
+.deal-co{font-size:12px;color:var(--muted);margin-bottom:8px}
+.deal-val{font-size:14px;font-weight:700;color:var(--green)}
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:0}
+.tab-btn{padding:12px 20px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);background:transparent;border-top:none;border-left:none;border-right:none;transition:.15s}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-content{display:none;padding:20px}.tab-content.active{display:block}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">D</div>
+    <div class="logo-text"><span>DRON</span> CRM</div>
+  </div>
+  <nav>
+    <div class="nav-item active" onclick="showPage('dashboard')">📊 Dashboard</div>
+    <div class="nav-item" onclick="showPage('clients')">👥 Clients</div>
+    <div class="nav-item" onclick="showPage('pipeline')">🔀 Pipeline</div>
+    <div class="nav-item" onclick="showPage('activity')">📋 Activity</div>
+    <div class="nav-section">Settings</div>
+    <div class="nav-item" onclick="showPage('settings')">⚙️ Settings</div>
+  </nav>
+  <div class="user-row">
+    <div class="avatar">MG</div>
+    <div class="user-info"><div class="name">Mehul Goswami</div><div class="role">Admin</div></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <h1 id="page-title">Dashboard</h1>
+    <div class="topbar-right">
+      <input class="search" placeholder="🔍  Search clients, deals…" oninput="filterClients(this.value)">
+      <button class="btn btn-primary" onclick="addClientPrompt()">+ Add Client</button>
+    </div>
+  </div>
+  <div class="content" id="main-content">
+
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard">
+      <div class="stats">
+        <div class="stat-card"><div class="label">Total Clients</div><div class="value" id="stat-clients">0</div><div class="change up" id="stat-clients-ch"></div></div>
+        <div class="stat-card"><div class="label">Active Deals</div><div class="value" id="stat-deals">0</div><div class="change up" id="stat-deals-ch"></div></div>
+        <div class="stat-card"><div class="label">Revenue (This Month)</div><div class="value" id="stat-rev">₹0</div><div class="change up"></div></div>
+        <div class="stat-card"><div class="label">Follow-ups Due</div><div class="value" id="stat-fu">0</div><div class="change down"></div></div>
+      </div>
+      <div class="panels">
+        <div class="panel">
+          <div class="panel-header"><h2>Recent Clients</h2><button class="btn-sm" onclick="showPage('clients')">View all</button></div>
+          <table><thead><tr><th>Client</th><th>Company</th><th>Status</th><th>Value</th></tr></thead>
+          <tbody id="recent-clients"></tbody></table>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Recent Activity</h2></div>
+          <div class="activity-list" id="dash-activity"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTS PAGE -->
+    <div id="page-clients" style="display:none">
+      <div class="panel">
+        <div class="panel-header"><h2>All Clients</h2><span id="client-count" style="color:var(--muted);font-size:13px"></span></div>
+        <table><thead><tr><th>Client</th><th>Company</th><th>Email</th><th>Status</th><th>Value</th><th>Actions</th></tr></thead>
+        <tbody id="all-clients"></tbody></table>
+      </div>
+    </div>
+
+    <!-- PIPELINE PAGE -->
+    <div id="page-pipeline" style="display:none">
+      <div class="panel" style="overflow:visible">
+        <div class="panel-header"><h2>Deal Pipeline</h2><button class="btn btn-primary" onclick="addDealPrompt()" style="font-size:12px;padding:6px 14px">+ Add Deal</button></div>
+        <div class="pipe-row" id="pipeline-board"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY PAGE -->
+    <div id="page-activity" style="display:none">
+      <div class="panel">
+        <div class="panel-header"><h2>All Activity</h2></div>
+        <div class="activity-list" id="all-activity"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div id="page-settings" style="display:none">
+      <div class="panel" style="max-width:500px">
+        <div class="panel-header"><h2>CRM Settings</h2></div>
+        <div style="padding:24px;display:flex;flex-direction:column;gap:16px">
+          <div><label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">Your Name</label>
+          <input id="set-name" style="width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:6px;font-size:14px" value="Mehul Goswami"></div>
+          <div><label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">Company Name</label>
+          <input id="set-co" style="width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:6px;font-size:14px" value="DRON TECHNOLOGY"></div>
+          <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ---- DATA ----
+const COLORS = ['#2f81f7','#3fb950','#f78166','#d2a679','#a78bfa','#38bdf8','#fb923c'];
+let STATE = {
+  clients: [
+    {id:1,name:'Ravi Sharma',company:'TechnoSoft Pvt Ltd',email:'ravi@technosoft.com',status:'active',value:85000,deals:[{title:'Website Redesign',stage:'Won',value:85000}]},
+    {id:2,name:'Priya Patel',company:'Patel Enterprises',email:'priya@patel.com',status:'lead',value:42000,deals:[{title:'CRM Setup',stage:'Proposal',value:42000}]},
+    {id:3,name:'Arjun Mehta',company:'Mehta Constructions',email:'arjun@mehta.com',status:'active',value:120000,deals:[{title:'ERP Integration',stage:'Negotiation',value:120000}]},
+    {id:4,name:'Sneha Joshi',company:'Joshi Textiles',email:'sneha@joshi.com',status:'inactive',value:18000,deals:[{title:'Landing Page',stage:'Lost',value:18000}]},
+    {id:5,name:'Karan Desai',company:'Desai Motors',email:'karan@desai.com',status:'lead',value:65000,deals:[{title:'Mobile App',stage:'Discovery',value:65000}]},
+    {id:6,name:'Meera Gupta',company:'Gupta Healthcare',email:'meera@gupta.com',status:'active',value:200000,deals:[{title:'Hospital Management',stage:'Won',value:200000}]},
+  ],
+  activities: [
+    {text:'New client Ravi Sharma added',time:'2 hours ago',color:'#3fb950'},
+    {text:'Deal "ERP Integration" moved to Negotiation',time:'4 hours ago',color:'#2f81f7'},
+    {text:'Follow-up email sent to Priya Patel',time:'Yesterday',color:'#a78bfa'},
+    {text:'Deal "Hospital Management" marked Won ₹2,00,000',time:'2 days ago',color:'#3fb950'},
+    {text:'New lead Karan Desai added',time:'3 days ago',color:'#38bdf8'},
+    {text:'Deal "Landing Page" marked Lost',time:'5 days ago',color:'#f85149'},
+  ],
+  stages: ['Discovery','Proposal','Negotiation','Won','Lost']
+};
+
+function pill(status){const m={active:'pill-active',lead:'pill-lead',inactive:'pill-inactive',lost:'pill-lost'};return `<span class="status-pill ${m[status]||'pill-lead'}">${status}</span>`}
+function fmt(n){return '₹'+n.toLocaleString('en-IN')}
+function initials(n){return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}
+function colorFor(i){return COLORS[i%COLORS.length]}
+
+function renderDashboard(){
+  const c=STATE.clients;
+  document.getElementById('stat-clients').textContent=c.length;
+  document.getElementById('stat-clients-ch').textContent='↑ 2 this month';
+  const deals=c.flatMap(x=>x.deals||[]);
+  document.getElementById('stat-deals').textContent=deals.filter(d=>!['Won','Lost'].includes(d.stage)).length;
+  document.getElementById('stat-deals-ch').textContent='↑ 1 this week';
+  const rev=deals.filter(d=>d.stage==='Won').reduce((s,d)=>s+d.value,0);
+  document.getElementById('stat-rev').textContent=fmt(rev);
+  document.getElementById('stat-fu').textContent=c.filter(x=>x.status==='lead').length;
+  // recent clients
+  document.getElementById('recent-clients').innerHTML=c.slice(0,5).map((cl,i)=>`<tr>
+    <td><div class="client-cell"><div class="c-av" style="background:${colorFor(i)}">${initials(cl.name)}</div>${cl.name}</div></td>
+    <td style="color:var(--muted)">${cl.company}</td>
+    <td>${pill(cl.status)}</td>
+    <td style="color:var(--green);font-weight:600">${fmt(cl.value)}</td></tr>`).join('');
+  // activity
+  document.getElementById('dash-activity').innerHTML=STATE.activities.slice(0,5).map(a=>`
+    <div class="act-item"><div class="act-dot" style="background:${a.color}"></div>
+    <div><div class="act-text">${a.text}</div><div class="act-time">${a.time}</div></div></div>`).join('');
+}
+
+function renderClients(list){
+  list=list||STATE.clients;
+  document.getElementById('client-count').textContent=list.length+' clients';
+  document.getElementById('all-clients').innerHTML=list.map((cl,i)=>`<tr>
+    <td><div class="client-cell"><div class="c-av" style="background:${colorFor(i)}">${initials(cl.name)}</div><b>${cl.name}</b></div></td>
+    <td style="color:var(--muted)">${cl.company}</td>
+    <td style="color:var(--muted)">${cl.email}</td>
+    <td>${pill(cl.status)}</td>
+    <td style="color:var(--green);font-weight:600">${fmt(cl.value)}</td>
+    <td><button class="btn-sm" onclick="editClient(${cl.id})">Edit</button></td></tr>`).join('');
+}
+
+function renderPipeline(){
+  const board=document.getElementById('pipeline-board');
+  board.innerHTML='';
+  STATE.stages.forEach(stage=>{
+    const deals=STATE.clients.flatMap(c=>(c.deals||[]).map(d=>({...d,client:c.name}))).filter(d=>d.stage===stage);
+    const col=document.createElement('div');col.className='pipe-col';
+    const colors={Discovery:'#38bdf8',Proposal:'#a78bfa',Negotiation:'#d29922',Won:'#3fb950',Lost:'#f85149'};
+    col.innerHTML=`<div class="pipe-title" style="color:${colors[stage]}">${stage} <span class="pipe-count">${deals.length}</span></div>`
+      + deals.map(d=>`<div class="deal-card"><div class="deal-name">${d.title}</div><div class="deal-co">${d.client}</div><div class="deal-val">${fmt(d.value)}</div></div>`).join('');
+    board.appendChild(col);
+  });
+}
+
+function renderActivity(){
+  document.getElementById('all-activity').innerHTML=STATE.activities.map(a=>`
+    <div class="act-item"><div class="act-dot" style="background:${a.color}"></div>
+    <div><div class="act-text">${a.text}</div><div class="act-time">${a.time}</div></div></div>`).join('');
+}
+
+function showPage(p){
+  ['dashboard','clients','pipeline','activity','settings'].forEach(x=>{
+    document.getElementById('page-'+x).style.display=x===p?'block':'none';
+    document.querySelectorAll('.nav-item').forEach(n=>{if(n.textContent.toLowerCase().includes(x))n.classList.toggle('active',x===p)});
+  });
+  document.getElementById('page-title').textContent=p.charAt(0).toUpperCase()+p.slice(1);
+  if(p==='dashboard')renderDashboard();
+  if(p==='clients')renderClients();
+  if(p==='pipeline')renderPipeline();
+  if(p==='activity')renderActivity();
+}
+
+function filterClients(q){
+  if(!document.getElementById('page-clients').style.display||document.getElementById('page-clients').style.display==='none')return;
+  const f=STATE.clients.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.company.toLowerCase().includes(q.toLowerCase()));
+  renderClients(f);
+}
+
+function addClientPrompt(){
+  const name=prompt('Client full name:'); if(!name)return;
+  const company=prompt('Company name:'); if(!company)return;
+  const email=prompt('Email address:'); if(!email)return;
+  const val=parseInt(prompt('Deal value (number only, e.g. 50000):')||'0');
+  const id=STATE.clients.length+1;
+  STATE.clients.unshift({id,name,company,email,status:'lead',value:val,deals:[{title:'New deal',stage:'Discovery',value:val}]});
+  STATE.activities.unshift({text:`New client ${name} added`,time:'Just now',color:'#3fb950'});
+  showPage('clients');
+  alert(`✅ ${name} added as a new lead!`);
+}
+
+function editClient(id){
+  const cl=STATE.clients.find(c=>c.id===id);if(!cl)return;
+  const statuses=['active','lead','inactive'];
+  const s=prompt(`Status for ${cl.name} (active / lead / inactive):`,cl.status);
+  if(s&&statuses.includes(s)){cl.status=s;STATE.activities.unshift({text:`${cl.name} status changed to ${s}`,time:'Just now',color:'#2f81f7'});renderClients();}
+}
+
+function addDealPrompt(){
+  const title=prompt('Deal title:');if(!title)return;
+  const clientName=prompt('Client name (must exist):');if(!clientName)return;
+  const cl=STATE.clients.find(c=>c.name.toLowerCase().includes(clientName.toLowerCase()));
+  if(!cl){alert('Client not found. Add them first.');return;}
+  const val=parseInt(prompt('Deal value:')||'0');
+  cl.deals=(cl.deals||[]);cl.deals.push({title,stage:'Discovery',value:val});
+  STATE.activities.unshift({text:`New deal "${title}" added for ${cl.name}`,time:'Just now',color:'#a78bfa'});
+  renderPipeline();
+}
+
+function saveSettings(){
+  const name=document.getElementById('set-name').value;
+  const co=document.getElementById('set-co').value;
+  document.querySelector('.user-info .name').textContent=name;
+  document.querySelector('.logo-text').innerHTML=`<span style="color:var(--accent)">${co.split(' ')[0]}</span> CRM`;
+  alert('Settings saved!');
+}
+
+// init
+showPage('dashboard');
+</script>
+</body>
+</html>
