@@ -1,3 +1,3 @@
 # DRON CRM
 
-Project bootstrapped.
+Client management added.
