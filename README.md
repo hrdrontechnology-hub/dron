@@ -1,3 +1,3 @@
 # DRON CRM
 
-Client management added.
+Deal pipeline added.
