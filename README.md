@@ -1,3 +1,3 @@
 # DRON CRM
 
-Deal pipeline added.
+Activity log added.
