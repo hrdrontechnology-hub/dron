@@ -1,3 +1,5 @@
 # DRON CRM
 
-Activity log added.
+Full CRM for DRON TECHNOLOGY.
+
+Live: https://hrdrontechnology-hub.github.io/dron/
