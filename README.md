@@ -1,2 +1,3 @@
-# dron
-DRON CRM System
+# DRON CRM
+
+CRM system for DRON TECHNOLOGY — bootstrapped.
