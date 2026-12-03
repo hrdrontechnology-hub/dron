@@ -1,3 +1,3 @@
 # DRON CRM
 
-Client management and profiles added.
+Deal pipeline with stages added.
