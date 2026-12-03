@@ -1,3 +1,3 @@
 # DRON CRM
 
-Deal pipeline with stages added.
+Activity log and notifications added.
