@@ -1,3 +1,3 @@
 # DRON CRM
 
-CRM system for DRON TECHNOLOGY — bootstrapped.
+Client management and profiles added.
